@@ -1,0 +1,29 @@
+<Window x:Class="DateNormalizerApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:DateNormalizerApp"
+        Title="Лабораторна робота №7: Регулярні вирази" WindowStartupLocation="CenterScreen" Width="1000" Height="600">
+    <Window.DataContext>
+        <local:MainViewModel />
+    </Window.DataContext>
+    <DockPanel Margin="10">
+        <TextBox DockPanel.Dock="Top" Height="140" Margin="0" AcceptsReturn="True"
+                 VerticalScrollBarVisibility="Auto"
+                 Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}" />
+        <Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="Обробити" Command="{Binding ProcessCommand}" />
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" />
+        <TextBox DockPanel.Dock="Bottom" Height="90" Margin="0,4" IsReadOnly="True"
+                 VerticalScrollBarVisibility="Auto" Text="{Binding Unrecognized, Mode=OneWay}" />
+        <TextBlock DockPanel.Dock="Bottom" Text="Нерозпізнані та некоректні рядки" Margin="0,8,0,0" />
+        <DataGrid ItemsSource="{Binding Records}" IsReadOnly="True" AutoGenerateColumns="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Вихідний рядок" Binding="{Binding Source, Mode=OneWay}" Width="2*" />
+                <DataGridTextColumn Header="День" Binding="{Binding Day, Mode=OneWay}" />
+                <DataGridTextColumn Header="Місяць" Binding="{Binding Month, Mode=OneWay}" />
+                <DataGridTextColumn Header="dd-MMM" Binding="{Binding Normalized, Mode=OneWay}" />
+                <DataGridTextColumn Header="Статус" Binding="{Binding Status, Mode=OneWay}" Width="*" />
+                <DataGridTextColumn Header="Рядок після заміни" Binding="{Binding Result, Mode=OneWay}" Width="2*" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>
