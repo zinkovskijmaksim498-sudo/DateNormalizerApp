@@ -28,14 +28,30 @@ namespace DateNormalizerApp
 
     public static class DateValidator
     {
-        private const int LeapYear = 2000;
+        public const int DefaultYear = 2000;
+        public const string DefaultFormat = "dd-MMM";
 
-        public static bool TryNormalize(string day, string monthAbbreviation, out string normalized)
+        public static bool TryNormalize(string day, string monthAbbreviation, out string normalized,
+            int year = DefaultYear, string format = DefaultFormat)
         {
-            bool ok = DateOnly.TryParseExact($"{day}-{monthAbbreviation}-{LeapYear}", "d-MMM-yyyy",
+            bool ok = DateOnly.TryParseExact($"{day}-{monthAbbreviation}-{year:0000}", "d-MMM-yyyy",
                 CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly date);
-            normalized = ok ? date.ToString("dd-MMM", CultureInfo.InvariantCulture) : "";
+            normalized = ok ? date.ToString(format, CultureInfo.InvariantCulture) : "";
             return ok;
+        }
+
+        public static bool IsValidFormat(string format)
+        {
+            if (string.IsNullOrWhiteSpace(format)) return false;
+            try
+            {
+                new DateOnly(DefaultYear, 1, 1).ToString(format, CultureInfo.InvariantCulture);
+                return true;
+            }
+            catch (FormatException)
+            {
+                return false;
+            }
         }
     }
 
@@ -55,20 +71,20 @@ namespace DateNormalizerApp
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
             TimeSpan.FromSeconds(1));
 
-        public static DateRecord Process(string line)
+        public static DateRecord Process(string line, int year = DateValidator.DefaultYear, string format = DateValidator.DefaultFormat)
         {
             Match match = Pattern.Match(line);
             if (!match.Success) return new DateRecord(line, "", "", "", NotRecognized, line);
 
-            string result = Pattern.Replace(line, Evaluate);
+            string result = Pattern.Replace(line, m => Evaluate(m, year, format));
             string day = match.Groups["day"].Value, month = match.Groups["month"].Value;
-            bool ok = DateValidator.TryNormalize(day, MonthCatalog.Abbreviation(month), out string normalized);
+            bool ok = DateValidator.TryNormalize(day, MonthCatalog.Abbreviation(month), out string normalized, year, format);
             return new DateRecord(line, day, month, normalized, ok ? Recognized : InvalidDate, result);
         }
 
-        private static string Evaluate(Match match) =>
+        private static string Evaluate(Match match, int year, string format) =>
             DateValidator.TryNormalize(match.Groups["day"].Value,
-                MonthCatalog.Abbreviation(match.Groups["month"].Value), out string normalized)
+                MonthCatalog.Abbreviation(match.Groups["month"].Value), out string normalized, year, format)
                 ? normalized
                 : match.Value;
     }

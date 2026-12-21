@@ -28,5 +28,27 @@ namespace DateNormalizerApp.Tests
             Assert.AreEqual(DateNormalizer.NotRecognized, record.Status);
             Assert.AreEqual(line, record.Result);
         }
+
+        [TestMethod]
+        public void LeapDayDependsOnYear()
+        {
+            Assert.AreEqual(DateNormalizer.InvalidDate, DateNormalizer.Process("29-Feb", 2023).Status);
+            Assert.AreEqual("29-Feb", DateNormalizer.Process("29-Feb", 2024).Normalized);
+        }
+
+        [TestMethod]
+        public void CustomFormatIsApplied()
+        {
+            Assert.AreEqual("05.05", DateNormalizer.Process("5 May", 2000, "dd.MM").Normalized);
+            Assert.AreEqual("Operation 05.07", DateNormalizer.Process("Operation Jul 5", 2000, "dd.MM").Result);
+        }
+
+        [TestMethod]
+        public void FormatValidation()
+        {
+            Assert.IsTrue(DateValidator.IsValidFormat("dd-MMM"));
+            Assert.IsFalse(DateValidator.IsValidFormat(""));
+            Assert.IsFalse(DateValidator.IsValidFormat("%"));
+        }
     }
 }

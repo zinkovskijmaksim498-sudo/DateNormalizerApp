@@ -7,6 +7,12 @@
         <local:MainViewModel />
     </Window.DataContext>
     <DockPanel Margin="10">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+            <TextBlock Text="Рік для перевірки календаря:" VerticalAlignment="Center" />
+            <TextBox Text="{Binding Year, UpdateSourceTrigger=PropertyChanged}" Width="70" Margin="6,0,20,0" />
+            <TextBlock Text="Формат результату:" VerticalAlignment="Center" />
+            <TextBox Text="{Binding Format, UpdateSourceTrigger=PropertyChanged}" Width="110" Margin="6,0,0,0" />
+        </StackPanel>
         <TextBox DockPanel.Dock="Top" Height="140" Margin="0" AcceptsReturn="True"
                  VerticalScrollBarVisibility="Auto"
                  Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}" />
