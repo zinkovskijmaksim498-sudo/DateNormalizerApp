@@ -62,6 +62,7 @@ namespace DateNormalizerApp
         public const string Recognized = "розпізнано";
         public const string InvalidDate = "некоректна дата";
         public const string NotRecognized = "не розпізнано";
+        public const string UnknownMonth = "невідомий місяць";
 
         private const string Separator = @"(?:[.,] ?|[ _-])";
 
@@ -71,15 +72,37 @@ namespace DateNormalizerApp
             RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
             TimeSpan.FromSeconds(1));
 
+        private static readonly Regex LooseDayFirst = new(
+            $@"(?<![\p{{L}}\d])(?<day>[0-9]{{1,2}})(?<sep>{Separator})(?<word>\p{{L}}{{2,}})(?![\p{{L}}\d])",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
+            TimeSpan.FromSeconds(1));
+
+        private static readonly Regex LooseWordFirst = new(
+            $@"(?<![\p{{L}}\d])(?<word>\p{{L}}{{2,}})(?<sep>{Separator})(?<day>[0-9]{{1,2}})(?![\p{{L}}\d])",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled,
+            TimeSpan.FromSeconds(1));
+
         public static DateRecord Process(string line, int year = DateValidator.DefaultYear, string format = DateValidator.DefaultFormat)
         {
             Match match = Pattern.Match(line);
-            if (!match.Success) return new DateRecord(line, "", "", "", NotRecognized, line);
+            if (!match.Success) return ProcessUnknown(line);
 
             string result = Pattern.Replace(line, m => Evaluate(m, year, format));
             string day = match.Groups["day"].Value, month = match.Groups["month"].Value;
             bool ok = DateValidator.TryNormalize(day, MonthCatalog.Abbreviation(month), out string normalized, year, format);
             return new DateRecord(line, day, month, normalized, ok ? Recognized : InvalidDate, result);
+        }
+
+        private static DateRecord ProcessUnknown(string line)
+        {
+            Match? loose = new[] { LooseDayFirst.Match(line), LooseWordFirst.Match(line) }
+                .Where(m => m.Success)
+                .OrderBy(m => m.Groups["sep"].Value == " " ? 1 : 0)
+                .ThenBy(m => m.Index)
+                .FirstOrDefault();
+            return loose != null
+                ? new DateRecord(line, loose.Groups["day"].Value, loose.Groups["word"].Value, "", UnknownMonth, line)
+                : new DateRecord(line, "", "", "", NotRecognized, line);
         }
 
         private static string Evaluate(Match match, int year, string format) =>

@@ -21,7 +21,7 @@ namespace DateNormalizerApp.Tests
         }
 
         [DataTestMethod]
-        [DataRow("Julyfiyfuy16"), DataRow("5-Foo"), DataRow("no date"), DataRow("May 2026"), DataRow("Jul16")]
+        [DataRow("Julyfiyfuy16"), DataRow("no date"), DataRow("May 2026"), DataRow("Jul16")]
         public void UnknownTextStaysUnchanged(string line)
         {
             var record = DateNormalizer.Process(line);
@@ -49,6 +49,18 @@ namespace DateNormalizerApp.Tests
             Assert.IsTrue(DateValidator.IsValidFormat("dd-MMM"));
             Assert.IsFalse(DateValidator.IsValidFormat(""));
             Assert.IsFalse(DateValidator.IsValidFormat("%"));
+        }
+
+        [DataTestMethod]
+        [DataRow("Report 5-Foo", "5", "Foo"), DataRow("Operation 5.мас amount=1204 UAH", "5", "мас"), DataRow("Jug 16", "16", "Jug")]
+        public void UnknownMonthStillShowsFoundFields(string line, string day, string month)
+        {
+            var record = DateNormalizer.Process(line);
+            Assert.AreEqual(DateNormalizer.UnknownMonth, record.Status);
+            Assert.AreEqual(day, record.Day);
+            Assert.AreEqual(month, record.Month);
+            Assert.AreEqual("", record.Normalized);
+            Assert.AreEqual(line, record.Result);
         }
     }
 }
